@@ -1,0 +1,49 @@
+# Keil / MDK Output & Temp Files
+*.uvoptx
+*.uvguix.*
+*.saved_uvoptx
+*.bak
+*.dep
+*.crf
+*.o
+*.d
+*.axf
+*.map
+*.lnp
+*.sct
+*.build_log.htm
+*.htm
+*.i
+*.lst
+RTE/
+
+# GCC / Build intermediate artifacts (keep Project.hex for convenient flashing)
+firmware/Project/*.o
+firmware/Project/*.elf
+firmware/Project/*.map
+firmware/Project/*.Prog
+firmware/Project/dump.txt
+firmware/Project/text_dump.txt
+
+# Temporary Development & Reverse-engineering Scripts
+scratch/
+*.py
+*.pyc
+__pycache__/
+*.exe
+*.cs
+first_ssd1306.json
+old_*
+*search*.txt
+register_search.txt
+temp_search.txt
+all_ssd_search.txt
+search_results.txt
+old_init_log.txt
+
+# OS / Editor Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

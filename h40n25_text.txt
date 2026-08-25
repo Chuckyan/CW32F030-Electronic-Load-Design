@@ -1,0 +1,417 @@
+ 
+                   
+                        
+ 
+z Advanced high cell density Trench technology
+z Super Low Gate Charge
+z Excellent Cdv/dt effect decline
+z Green Device Available
+Applications 
+Absolute Maximum Ratings(TC=25℃, unless otherwise noted)
+z High Frequency Point-of-Load Synchronous
+Buck Converter
+z Networking DC-DC Power System
+z Load Switch
+Features 
+H40N25
+TO-220AB
+Schematic diagram 
+(1)
+(2)
+(3)
+   N-Channel Power MOSFET
+	
+
+
+
+
+6GMK1UL6
+Symbol 
+Parameter 
+Rating 
+Units 
+VDSS 
+Drain-to-Source Voltage 
+250 
+V 
+ID 
+Continuous Drain Current TC = 25 °C 
+55 
+A 
+Continuous Drain Current TC = 100 °C 
+35 
+A 
+IDM
+a1
+ 
+Pulsed Drain Current TC = 25 °C 
+220 
+A 
+VGS 
+Gate-to-Source Voltage 
+±30 
+V 
+EAS
+ a2
+ 
+Single Pulse Avalanche Energy 
+2000 
+mJ 
+dv/dt a3 
+Peak Diode Recovery dv/dt 
+5.0 
+V/ns 
+PD 
+Power Dissipation TC = 25 °C 
+300 
+W
+Derating Factor above 25°C 
+2.4 
+W/℃
+TJ，Tstg 
+Operating Junction and Storage Temperature Range 
+     –55 to 175 
+       ℃
+Electrical Characteristics (TC=25℃, unless otherwise noted)
+	
+
+
+
+
+6GMK2UL6
+OFF Characteristics 
+Symbol 
+Parameter 
+Test Conditions 
+Rating 
+Units 
+Min. 
+Typ. 
+Max. 
+VDSS 
+Drain to Source Breakdown Voltage 
+VGS=0V, ID=250µA 
+250 
+-- 
+-- 
+V 
+ΔBVDSS/ΔTJ 
+Bvdss Temperature Coefficient 
+ID=250uA,Reference25℃ 
+-- 
+0.30 
+-- 
+V/℃ 
+IDSS 
+Drain to Source Leakage Current 
+VDS =250V, VGS= 0V, 
+TJ = 25℃ 
+-- 
+-- 
+1 
+µA 
+VDS =200V, VGS= 0V, 
+TJ = 125℃ 
+ 
+ 
+100 
+IGSS(F) 
+Gate to Source Forward Leakage 
+VDS =0V, VGS= 30V 
+-- 
+-- 
+100 
+nA 
+IGSS(R) 
+Gate to Source Reverse Leakage 
+VDS =0V, VGS= -30V 
+-- 
+-- 
+-100 
+nA 
+ 
+ON Characteristics 
+Symbol 
+Parameter 
+Test Conditions 
+Rating 
+Units 
+Min. 
+Typ. 
+Max. 
+RDS(ON) 
+Drain-to-Source On-Resistance  
+VGS=10V,ID=27.5A 
+-- 
+56 
+69 
+mΩ 
+VGS(TH) 
+Gate Threshold Voltage 
+VDS = VGS, ID = 250µA 
+3.0 
+-- 
+5.0 
+V 
+Pulse width tp≤300µs,δ≤2% 
+ 
+Dynamic Characteristics 
+Symbol 
+Parameter 
+Test Conditions 
+Rating 
+Units 
+Min. 
+Typ. 
+Max. 
+gfs 
+Forward Trans conductance 
+VDS=15V, ID =55A 
+ 
+27 
+-- 
+S 
+Rg 
+Gate resistance 
+f = 1.0MHz 
+ 
+2.7 
+ 
+Ω 
+Ciss 
+Input Capacitance 
+VGS = 0V VDS = 25V 
+f = 1.0MHz 
+-- 
+3350 
+ 
+pF 
+Coss 
+Output Capacitance 
+-- 
+463 
+ 
+Crss 
+Reverse Transfer Capacitance 
+-- 
+33 
+ 
+ 
+Resistive Switching Characteristics 
+Symbol 
+Parameter 
+Test Conditions 
+Rating 
+Units 
+Min. 
+Typ. 
+Max. 
+td(ON) 
+Turn-on Delay Time 
+ID =55A  VDD = 125V  
+RG =10Ω 
+-- 
+50 
+ 
+ns 
+tr 
+Rise Time 
+-- 
+179 
+ 
+td(OFF) 
+Turn-Off Delay Time 
+-- 
+83 
+ 
+tf 
+Fall Time 
+-- 
+89 
+ 
+Qg 
+Total Gate Charge 
+ID =55A  VDD =200V 
+VGS = 10V 
+-- 
+63.6 
+ 
+nC 
+Qgs 
+Gate to Source Charge 
+-- 
+21.5 
+ 
+Qgd 
+Gate to Drain (“Miller”)Charge 
+-- 
+25.8 
+ 
+	
+
+
+
+
+6GMK3UL6
+ 
+Source-Drain Diode Characteristics  
+Symbol 
+Parameter 
+Test Conditions 
+Rating 
+Units 
+Min. 
+Typ. 
+Max. 
+IS 
+Continuous Source Current (Body Diode) 
+ 
+-- 
+-- 
+55 
+A 
+ISM 
+Maximum Pulsed Current (Body Diode) 
+ 
+-- 
+-- 
+220 
+A 
+VSD 
+Diode Forward Voltage 
+IS=55A,VGS=0V 
+-- 
+-- 
+1.5 
+V 
+trr 
+Reverse Recovery Time 
+IS=55A,Tj = 25°C 
+dIF/dt=100A/us, 
+VGS=0V 
+-- 
+242 
+-- 
+ns 
+Qrr 
+Reverse Recovery Charge 
+-- 
+2790 
+-- 
+nC 
+IRRM 
+Reverse Recovery Current 
+ 
+-- 
+23.1 
+-- 
+A 
+Pulse width tp≤300µs,δ≤2% 
+ 
+Symbol 
+Parameter 
+Max. 
+Units 
+RθJC 
+Junction-to-Case 
+2.5 
+℃/W 
+RθJA 
+Junction-to-Ambient 
+62.5 
+℃/W 
+ 
+a1：Repetitive rating; pulse width limited by maximum junction temperature 
+a2：L=10.0mH, ID=20.0A, Start TJ=25℃ 
+a3：ISD =55A,di/dt ≤100A/us,VDD≤BVDS, Start TJ=25℃  
+	
+
+
+
+
+6GMK4UL6
+Typical Characteristics 
+  
+ 
+ 
+  
+ 
+ 
+ 
+ 
+Figure  5  Maximum Effective Thermal Impedance , Junction to Case 
+Figure  4  Typical Output Characteristics 
+Figure 1  Maximum Forward Bias Safe Operating Area  
+Figure 3  Maximum Continuous Drain Current vs Case Temperature
+Figure 2  Maximum Power dissipation vs Case Temperature 
+	
+
+
+
+
+6GMK5UL6
+ 
+ 
+Figure  8  Typical Drain to Source ON Resistance  
+vs Drain Current 
+Figure  9  Typical Drian to Source on Resistance  
+vs Junction Temperature 
+ 
+ 
+F igure 6  Typical Capacitance vs Drain to Source Voltage 
+Figure 7  Typical Gate Charge vs Gate to Source Voltage
+ 
+Package mechanical data
+	
+
+
+
+
+6GMK6UL6
+TO-220AB
+unit(mm) 
+MIN 
+MAX 
+A 
+10.0 
+10.4 
+B 
+15.2 
+15.6 
+B1 
+9.00 
+9.60 
+C 
+4.47 
+4.67 
+C1 
+2.28 
+2.88 
+D 
+1.20 
+1.40 
+E 
+0.70 
+0.90 
+F 
+0.40 
+0.60 
+G 
+1.27 
+1.47 
+H 
+3.20 
+3.70 
+L 
+12.95 
+13.55 
+N 
+2.34 
+2.74 
+Q 
+2.44 
+3.04 
+ 
+3.74 
+3.94 
+Symbol
