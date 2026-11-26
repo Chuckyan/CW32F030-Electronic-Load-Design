@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CW32 电子负载 · 锂电池放电曲线与 C 语言电量表生成工具</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 20px; margin: 0; color: var(--accent); }
+  .sub { font-size: 13px; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  button:hover { filter: brightness(1.1); }
+  button.secondary { background: #334155; }
+  button.success { background: #16a34a; }
+  button.danger { background: #dc2626; }
+  .badge {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: #334155;
+    color: var(--muted);
+  }
+  .badge.online { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px 0;
+    font-size: 15px;
+    color: #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 18px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  canvas {
+    width: 100%;
+    height: 360px;
+    background: #0b1120;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: crosshair;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    align-items: center;
+    font-size: 13px;
+  }
+  label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  input[type="number"], select {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 8px;
+    width: 85px;
+    font-size: 13px;
+  }
+  select { width: auto; }
+  pre, textarea {
+    width: 100%;
+    background: #0b1120;
+    color: #e2e8f0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    overflow-x: auto;
+    margin: 0;
+  }
+  textarea { height: 110px; resize: vertical; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 5px 6px; text-align: right; }
+  th { color: var(--muted); font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>CW32F030 电子负载 · 锂电池电量曲线与 C 代码生成工作台</h1>
+      <div class="sub">通过 H1 串口 (PA2=TX, PA3=RX, 115200) 实时绘制放电曲线，或一键读取单片机掉电保存的历史曲线，自动生成新项目可用的电池百分比查表代码</div>
+    </div>
+    <div class="toolbar">
+      <span id="connBadge" class="badge">串口未连接</span>
+      <button id="btnConnect" onclick="toggleSerial()">连接串口 (115200)</button>
+      <button class="success" onclick="sendDumpCmd()">读取板载离线曲线 ('D')</button>
+      <button class="secondary" onclick="loadDemoCurve()">加载 18650 示例曲线</button>
+      <button class="secondary" onclick="exportCSV()">导出 CSV</button>
+      <button class="secondary" onclick="clearCurve()">清空数据</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="k">累计放电容量</div><div class="v" id="stMah">0 mAh</div></div>
+    <div class="stat"><div class="k">累计放电能量</div><div class="v" id="stWh">0.00 Wh</div></div>
+    <div class="stat"><div class="k">起止电压范围</div><div class="v" id="stVrange">-- V</div></div>
+    <div class="stat"><div class="k">采样点数 / 放电电流</div><div class="v" id="stMeta">0 点 / -- A</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>
+        <span>锂电池放电电压曲线图</span>
+        <span style="font-size:12px;color:var(--muted)" id="hoverInfo">鼠标移至曲线上可查看任意点电压与剩余电量%</span>
+      </h2>
+      <canvas id="chartCanvas"></canvas>
+
+      <div class="controls-row">
+        <label>横轴模式:
+          <select id="xAxisMode" onchange="refreshAll()">
+            <option value="soc">剩余电量 SoC (100% ➔ 0%)</option>
+            <option value="mah">累计放出容量 (mAh)</option>
+            <option value="time">放电时间 (秒)</option>
+          </select>
+        </label>
+        <label title="填入电子负载 DCIR 模式测得的电池内阻，自动消除大电流压降，还原开路/小电流工作电压">
+          电池内阻 DCIR (mΩ):
+          <input type="number" id="inDcir" value="0" min="0" max="2000" step="5" onchange="refreshAll()">
+        </label>
+        <label title="您的新项目平时工作时的平均电流 (mA)，0 表示按纯静态开路电压 OCV 补偿">
+          目标项目电流 (mA):
+          <input type="number" id="inTargetMa" value="20" min="0" max="5000" step="10" onchange="refreshAll()">
+        </label>
+        <label>查表步进:
+          <select id="tableSteps" onchange="refreshAll()">
+            <option value="10">11 点表 (每 10% 一档，推荐)</option>
+            <option value="20">21 点表 (每 5% 一档，高精)</option>
+          </select>
+        </label>
+      </div>
+
+      <div style="margin-top:16px">
+        <h2>
+          <span>自动生成的 C 语言电量百分比查表代码 (可直接复制到其他单片机项目)</span>
+          <button class="secondary" style="padding:4px 10px;font-size:12px" onclick="copyCCode()">复制 C 代码</button>
+        </h2>
+        <pre id="cCodeBox">// 请先连接串口采集 / 读取板载离线曲线，或点击上方「加载 18650 示例曲线」预览</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span>SoC 电量 - 电压对照表</span></h2>
+      <div style="max-height:330px;overflow-y:auto">
+        <table id="socTable">
+          <thead><tr><th>剩余电量</th><th>实测带载电压</th><th>内阻补偿后电压</th></tr></thead>
+          <tbody><tr><td colspan="3" style="text-align:center;color:var(--muted)">暂无数据</td></tr></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:16px">
+        <span>串口日志 / 手动粘贴导入</span>
+        <button class="secondary" style="padding:4px 10px;font-size:12px" onclick="parsePastedLog()">解析下方文本</button>
+      </h2>
+      <textarea id="logBox" placeholder="支持 Chrome/Edge 直接连串口；若使用外部串口助手，也可发送 D 指令后把收到的 $CURVE_BEGIN ... $CURVE_END 或 $BATT,... 文本粘贴到这里点击「解析下方文本」。"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+let port = null;
+let reader = null;
+let rxBuffer = "";
+
+let curveState = {
+  points: [], // { t_s, mah, v_mv }
+  dischargeMa: 500,
+  cutoffMv: 3000,
+  totalMah: 0,
+  totalMwh: 0
+};
+
+function appendLog(line) {
+  const box = document.getElementById("logBox");
+  box.value += line + "\n";
+  if (box.value.length > 24000) box.value = box.value.slice(-18000);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function toggleSerial() {
+  if (!("serial" in navigator)) {
+    alert("当前浏览器不支持 Web Serial API，请使用新版 Microsoft Edge 或 Google Chrome 打开本页面，或从外部串口助手粘贴日志解析。");
+    return;
+  }
+  if (port) {
+    try { if (reader) await reader.cancel(); await port.close(); } catch (e) {}
+    port = null;
+    document.getElementById("connBadge").textContent = "串口未连接";
+    document.getElementById("connBadge").className = "badge";
+    document.getElementById("btnConnect").textContent = "连接串口 (115200)";
+    document.getElementById("btnConnect").className = "";
+    return;
+  }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    document.getElementById("connBadge").textContent = "已连接 (115200)";
+    document.getElementById("connBadge").className = "badge online";
+    document.getElementById("btnConnect").textContent = "断开串口";
+    document.getElementById("btnConnect").className = "danger";
+    readLoop();
+  } catch (err) {
+    port = null;
+    alert("串口打开失败: " + err.message);
+  }
+}
+
+async function readLoop() {
+  const decoder = new TextDecoder();
+  while (port && port.readable) {
+    reader = port.readable.getReader();
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        rxBuffer += decoder.decode(value, { stream: true });
+        let lines = rxBuffer.split(/\r?\n/);
+        rxBuffer = lines.pop();
+        for (const line of lines) {
+          if (line.trim()) {
+            appendLog(line);
+            handleSerialLine(line.trim());
+          }
+        }
+      }
+    } catch (e) {
+      break;
+    } finally {
+      reader.releaseLock();
+    }
+  }
+}
+
+async function sendDumpCmd() {
+  if (!port || !port.writable) {
+    alert("请先点击「连接串口 (115200)」连接到电子负载 H1 串口！");
+    return;
+  }
+  const writer = port.writable.getWriter();
+  await writer.write(new Uint8Array([68])); // 'D'
+  writer.releaseLock();
+}
+
+let dumpTempPoints = [];
+let inDumpBlock = false;
+
+function handleSerialLine(line) {
+  if (line === "$BATT_START") {
+    curveState.points = [];
+    curveState.totalMah = 0;
+    curveState.totalMwh = 0;
+    refreshAll();
+    return;
+  }
+  if (line.startsWith("$BATT,")) {
+    // $BATT,sec,V,A,W,mAh,Wh,TempC
+    const p = line.split(",");
+    if (p.length >= 7) {
+      const t_s = parseFloat(p[1]);
+      const v_mv = Math.round(parseFloat(p[2]) * 1000);
+      const cur_a = parseFloat(p[3]);
+      const mah = parseFloat(p[5]);
+      const wh = parseFloat(p[6]);
+      if (cur_a > 0.02) curveState.dischargeMa = Math.round(cur_a * 1000);
+      curveState.totalMah = mah;
+      curveState.totalMwh = Math.round(wh * 1000);
+      curveState.points.push({ t_s, mah, v_mv });
+      refreshAll();
+    }
+    return;
+  }
+  if (line === "$CURVE_BEGIN") {
+    inDumpBlock = true;
+    dumpTempPoints = [];
+    return;
+  }
+  if (line.startsWith("$META,")) {
+    const p = line.split(",");
+    if (p.length >= 7) {
+      curveState.totalMah = parseInt(p[1], 10) || 0;
+      curveState.totalMwh = parseInt(p[2], 10) || 0;
+      curveState.dischargeMa = parseInt(p[3], 10) || 500;
+      curveState.cutoffMv = parseInt(p[4], 10) || 3000;
+    }
+    return;
+  }
+  if (line.startsWith("$PT,")) {
+    const p = line.split(",");
+    if (p.length >= 6) {
+      dumpTempPoints.push({
+        t_s: parseInt(p[2], 10),
+        mah: parseInt(p[3], 10),
+        v_mv: parseInt(p[5], 10)
+      });
+    }
+    return;
+  }
+  if (line === "$CURVE_END") {
+    inDumpBlock = false;
+    if (dumpTempPoints.length > 0) {
+      curveState.points = dumpTempPoints.slice();
+      refreshAll();
+    }
+  }
+}
+
+function parsePastedLog() {
+  const lines = document.getElementById("logBox").value.split(/\r?\n/);
+  curveState.points = [];
+  for (const line of lines) {
+    if (line.trim()) handleSerialLine(line.trim());
+  }
+  refreshAll();
+}
+
+function getCompensatedMv(rawMv) {
+  const dcirMohm = parseFloat(document.getElementById("inDcir").value) || 0;
+  const targetMa = parseFloat(document.getElementById("inTargetMa").value) || 0;
+  const deltaMa = curveState.dischargeMa - targetMa;
+  // V_comp = V_meas + (I_load_mA - I_target_mA) * R_mOhm / 1000
+  const compMv = Math.round(rawMv + (deltaMa * dcirMohm) / 1000.0);
+  return Math.max(0, compMv);
+}
+
+function buildSOCTable(steps) {
+  const pts = curveState.points;
+  if (pts.length === 0) return [];
+  if (pts.length === 1) {
+    const c = getCompensatedMv(pts[0].v_mv);
+    return Array.from({ length: steps + 1 }, (_, k) => ({
+      soc: Math.round((k * 100) / steps),
+      rawMv: pts[0].v_mv,
+      compMv: c
+    }));
+  }
+  const n = pts.length;
+  let table = [];
+  for (let k = 0; k <= steps; k++) {
+    const soc = Math.round((k * 100) / steps);
+    // k=0 -> 0% SoC (末尾点 n-1), k=steps -> 100% SoC (起始点 0)
+    const pos = ((steps - k) * (n - 1)) / steps;
+    const idx = Math.min(n - 2, Math.floor(pos));
+    const frac = pos - idx;
+    const rawMv = Math.round(pts[idx].v_mv * (1 - frac) + pts[idx + 1].v_mv * frac);
+    table.push({ soc, rawMv, compMv: getCompensatedMv(rawMv) });
+  }
+  // 单调性保护，确保用于查表的电压数组严格非递减
+  for (let k = 1; k <= steps; k++) {
+    if (table[k].rawMv < table[k - 1].rawMv) table[k].rawMv = table[k - 1].rawMv;
+    if (table[k].compMv < table[k - 1].compMv) table[k].compMv = table[k - 1].compMv;
+  }
+  return table;
+}
+
+function refreshAll() {
+  const pts = curveState.points;
+  const steps = parseInt(document.getElementById("tableSteps").value, 10) || 10;
+  const stepPct = Math.round(100 / steps);
+
+  if (pts.length > 0) {
+    const vList = pts.map(p => p.v_mv);
+    const vmax = Math.max(...vList) / 1000;
+    const vmin = Math.min(...vList) / 1000;
+    const mah = curveState.totalMah || pts[pts.length - 1].mah || 0;
+    const wh = (curveState.totalMwh / 1000) || 0;
+    document.getElementById("stMah").textContent = `${Math.round(mah)} mAh`;
+    document.getElementById("stWh").textContent = `${wh.toFixed(2)} Wh`;
+    document.getElementById("stVrange").textContent = `${vmax.toFixed(2)} ➔ ${vmin.toFixed(2)} V`;
+    document.getElementById("stMeta").textContent = `${pts.length} 点 / ${(curveState.dischargeMa / 1000).toFixed(2)} A`;
+  } else {
+    document.getElementById("stMah").textContent = "0 mAh";
+    document.getElementById("stWh").textContent = "0.00 Wh";
+    document.getElementById("stVrange").textContent = "-- V";
+    document.getElementById("stMeta").textContent = "0 点 / -- A";
+  }
+
+  const socRows = buildSOCTable(steps);
+  const tbody = document.querySelector("#socTable tbody");
+  if (socRows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted)">暂无数据</td></tr>`;
+    document.getElementById("cCodeBox").textContent = "// 请先连接串口采集 / 读取板载离线曲线，或点击上方「加载 18650 示例曲线」预览";
+  } else {
+    tbody.innerHTML = socRows.slice().reverse().map(r =>
+      `<tr><td><b>${r.soc}%</b></td><td>${(r.rawMv / 1000).toFixed(3)} V (${r.rawMv} mV)</td><td style="color:#4ade80">${(r.compMv / 1000).toFixed(3)} V (${r.compMv} mV)</td></tr>`
+    ).join("");
+
+    const dcir = parseFloat(document.getElementById("inDcir").value) || 0;
+    const tma = parseFloat(document.getElementById("inTargetMa").value) || 0;
+    const arrStr = socRows.map(r => r.compMv).join(", ");
+    document.getElementById("cCodeBox").textContent =
+`// 自动生成锂电池电量查表代码 (${steps + 1}点, 每档 ${stepPct}%, 单位: mV)
+// 实测容量: ${Math.round(curveState.totalMah)} mAh @ ${(curveState.dischargeMa/1000).toFixed(2)}A | DCIR补偿: ${dcir} mOhm (目标电流 ${tma} mA)
+#include <stdint.h>
+
+static const uint16_t g_bat_soc_mv[${steps + 1}] = {
+    ${arrStr}
+};
+
+uint8_t Battery_CalcPercent(uint16_t bat_mv)
+{
+    if (bat_mv <= g_bat_soc_mv[0]) return 0;
+    if (bat_mv >= g_bat_soc_mv[${steps}]) return 100;
+    for (uint8_t i = 0; i < ${steps}; i++) {
+        uint16_t v0 = g_bat_soc_mv[i];
+        uint16_t v1 = g_bat_soc_mv[i + 1];
+        if (bat_mv <= v1) {
+            if (v1 == v0) return (uint8_t)(i * ${stepPct}U);
+            return (uint8_t)(i * ${stepPct}U + ((uint32_t)(bat_mv - v0) * ${stepPct}U) / (v1 - v0));
+        }
+    }
+    return 100;
+}`;
+  }
+
+  drawChart();
+}
+
+function drawChart(hoverX = null) {
+  const canvas = document.getElementById("chartCanvas");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const W = rect.width, H = rect.height;
+  const pad = { l: 56, r: 24, t: 22, b: 38 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+  const pts = curveState.points;
+  if (pts.length === 0) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("等待串口放电曲线数据... (可点击右上角「加载 18650 示例曲线」体验)", W / 2, H / 2);
+    return;
+  }
+
+  const dcir = parseFloat(document.getElementById("inDcir").value) || 0;
+  const allMv = pts.flatMap(p => [p.v_mv, getCompensatedMv(p.v_mv)]);
+  let vMin = Math.floor((Math.min(...allMv) - 80) / 100) * 100;
+  let vMax = Math.ceil((Math.max(...allMv) + 80) / 100) * 100;
+  if (vMax <= vMin + 200) vMax = vMin + 200;
+
+  const mode = document.getElementById("xAxisMode").value;
+  const maxMah = Math.max(1, curveState.totalMah || pts[pts.length - 1].mah || pts.length);
+  const maxTime = Math.max(1, pts[pts.length - 1].t_s || pts.length);
+
+  function getX(i) {
+    if (pts.length === 1) return pad.l;
+    if (mode === "soc") return pad.l + (i / (pts.length - 1)) * pw;
+    if (mode === "mah") return pad.l + ((pts[i].mah || (i / (pts.length - 1)) * maxMah) / maxMah) * pw;
+    return pad.l + (pts[i].t_s / maxTime) * pw;
+  }
+  function getY(mv) {
+    return pad.t + (1 - (mv - vMin) / (vMax - vMin)) * ph;
+  }
+
+  // 网格线
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px Consolas, monospace";
+  for (let i = 0; i <= 5; i++) {
+    const y = pad.t + (i / 5) * ph;
+    const v = (vMax - (i / 5) * (vMax - vMin)) / 1000;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillText(v.toFixed(2) + "V", pad.l - 8, y + 4);
+  }
+  for (let i = 0; i <= 10; i += 2) {
+    const x = pad.l + (i / 10) * pw;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.textAlign = "center";
+    let lbl = "";
+    if (mode === "soc") lbl = (100 - i * 10) + "%";
+    else if (mode === "mah") lbl = Math.round((i / 10) * maxMah) + "mAh";
+    else lbl = Math.round((i / 10) * maxTime) + "s";
+    ctx.fillText(lbl, x, pad.t + ph + 18);
+  }
+
+  // 实测带载曲线
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = getX(i), y = getY(p.v_mv);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // 内阻补偿后曲线
+  if (dcir > 0) {
+    ctx.strokeStyle = "#4ade80";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = getX(i), y = getY(getCompensatedMv(p.v_mv));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 悬停十字准星
+  if (hoverX !== null && hoverX >= pad.l && hoverX <= pad.l + pw && pts.length > 1) {
+    const ratio = (hoverX - pad.l) / pw;
+    const idx = Math.min(pts.length - 1, Math.max(0, Math.round(ratio * (pts.length - 1))));
+    const cx = getX(idx), cy = getY(pts[idx].v_mv);
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.35)";
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    const socNow = Math.round(100 - (idx / (pts.length - 1)) * 100);
+    document.getElementById("hoverInfo").textContent =
+      `SoC: ${socNow}% | 实测: ${(pts[idx].v_mv / 1000).toFixed(3)}V | 补偿后: ${(getCompensatedMv(pts[idx].v_mv) / 1000).toFixed(3)}V | 已放: ${pts[idx].mah || Math.round(ratio * maxMah)}mAh`;
+  }
+}
+
+document.getElementById("chartCanvas").addEventListener("mousemove", e => {
+  const rect = e.target.getBoundingClientRect();
+  drawChart(e.clientX - rect.left);
+});
+document.getElementById("chartCanvas").addEventListener("mouseleave", () => drawChart(null));
+window.addEventListener("resize", () => drawChart(null));
+
+function copyCCode() {
+  navigator.clipboard.writeText(document.getElementById("cCodeBox").textContent);
+  alert("C 语言电量查表代码已复制到剪贴板！");
+}
+
+function clearCurve() {
+  curveState.points = [];
+  curveState.totalMah = 0;
+  curveState.totalMwh = 0;
+  refreshAll();
+}
+
+function exportCSV() {
+  if (curveState.points.length === 0) { alert("暂无曲线数据可导出"); return; }
+  let csv = "Index,Time_s,Discharged_mAh,SoC_Percent,Measured_mV,Compensated_mV\n";
+  const n = curveState.points.length;
+  curveState.points.forEach((p, i) => {
+    const soc = n > 1 ? (100 - (i * 100) / (n - 1)).toFixed(1) : "100.0";
+    csv += `${i},${p.t_s},${p.mah},${soc},${p.v_mv},${getCompensatedMv(p.v_mv)}\n`;
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `li_ion_curve_${curveState.totalMah}mAh.csv`;
+  a.click();
+}
+
+function loadDemoCurve() {
+  // 典型三元 18650 (2600mAh @ 1.0A 恒流放电至 3.00V) 真实非线性平台曲线
+  const demoSocMv = [3000, 3380, 3495, 3568, 3618, 3665, 3728, 3808, 3896, 3998, 4135];
+  curveState.totalMah = 2600;
+  curveState.totalMwh = 9580;
+  curveState.dischargeMa = 1000;
+  curveState.cutoffMv = 3000;
+  curveState.points = [];
+  for (let i = 0; i <= 100; i++) {
+    const soc = 100 - i;
+    const pos = soc / 10.0;
+    const idx = Math.min(9, Math.floor(pos));
+    const frac = pos - idx;
+    const mv = Math.round(demoSocMv[idx] * (1 - frac) + demoSocMv[idx + 1] * frac);
+    curveState.points.push({
+      t_s: Math.round(i * 93.6),
+      mah: Math.round(i * 26),
+      v_mv: mv
+    });
+  }
+  document.getElementById("inDcir").value = "55";
+  refreshAll();
+}
+
+refreshAll();
+</script>
+</body>
+</html>

@@ -251,7 +251,7 @@
               <IROM>
                 <Type>1</Type>
                 <StartAddress>0x0</StartAddress>
-                <Size>0x10000</Size>
+                <Size>0xFC00</Size>
               </IROM>
               <XRAM>
                 <Type>0</Type>
@@ -276,7 +276,7 @@
               <OCR_RVCT4>
                 <Type>1</Type>
                 <StartAddress>0x0</StartAddress>
-                <Size>0x10000</Size>
+                <Size>0xFC00</Size>
               </OCR_RVCT4>
               <OCR_RVCT5>
                 <Type>1</Type>
@@ -337,9 +337,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define></Define>
+              <Define>__CW32F030C8T6__,USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\APP;..\..\Board;..\..\BSP;..\..\Libraries\inc;..\..\Module;..\..\BSP\uart</IncludePath>
+              <IncludePath>..\..\APP;..\..\Board;..\..\BSP;..\..\Libraries\inc;..\..\Libraries\inc\CMSIS</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -409,9 +409,59 @@
           <GroupName>BSP</GroupName>
           <Files>
             <File>
+              <FileName>bsp_buzzer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\bsp_buzzer.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_flash.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\bsp_flash.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\bsp_gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\bsp_i2c.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_pwm.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\bsp_pwm.c</FilePath>
+            </File>
+            <File>
               <FileName>bsp_uart.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\BSP\uart\bsp_uart.c</FilePath>
+              <FilePath>..\..\BSP\bsp_uart.c</FilePath>
+            </File>
+            <File>
+              <FileName>drv_ads1115.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\drv_ads1115.c</FilePath>
+            </File>
+            <File>
+              <FileName>drv_encoder.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\drv_encoder.c</FilePath>
+            </File>
+            <File>
+              <FileName>drv_ssd1306.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\drv_ssd1306.c</FilePath>
+            </File>
+            <File>
+              <FileName>ui_boot_anim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\ui_boot_anim.c</FilePath>
+            </File>
+            <File>
+              <FileName>drv_temp.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\BSP\drv_temp.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -519,9 +569,9 @@
               <FilePath>..\..\Libraries\src\cw32f030_spi.c</FilePath>
             </File>
             <File>
-              <FileName>cw32f030_systick.c</FileName>
+              <FileName>cw32f030_i2c.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\Libraries\src\cw32f030_systick.c</FilePath>
+              <FilePath>..\..\Libraries\src\cw32f030_i2c.c</FilePath>
             </File>
             <File>
               <FileName>cw32f030_uart.c</FileName>

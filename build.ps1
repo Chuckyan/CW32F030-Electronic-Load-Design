@@ -1,4 +1,4 @@
-$files = Get-ChildItem -Path "firmware\APP", "firmware\Board", "firmware\BSP", "firmware\Libraries\src", "firmware\Project" -Filter "*.c" -Recurse | Where-Object {
+﻿$files = Get-ChildItem -Path "firmware\APP", "firmware\Board", "firmware\BSP", "firmware\Libraries\src", "firmware\Project" -Filter "*.c" -Recurse | Where-Object {
     $_.Name -ne "cw32f030_systick.c"
 }
 
@@ -21,7 +21,7 @@ foreach ($file in $files) {
 }
 
 Write-Host "Linking..."
-$link_args = @("-mcpu=cortex-m0plus", "-mthumb", "-Os", "-ffunction-sections", "-fdata-sections", "-T", "firmware\Project\cw32f030.ld", "-Wl,--gc-sections", "-Wl,-Map=firmware\Project\Project.map", "--specs=nano.specs", "--specs=nosys.specs", "-u", "_printf_float") + $objects + @("-o", "firmware\Project\Project.elf")
+$link_args = @("-mcpu=cortex-m0plus", "-mthumb", "-Os", "-ffunction-sections", "-fdata-sections", "-T", "firmware\Project\cw32f030.ld", "-Wl,--gc-sections", "-Wl,-Map=firmware\Project\Project.map", "--specs=nano.specs", "--specs=nosys.specs") + $objects + @("-lm", "-o", "firmware\Project\Project.elf")
 & arm-none-eabi-gcc @link_args
 if ($LASTEXITCODE -ne 0) {
     Write-Host "ERROR: Linking failed" -ForegroundColor Red

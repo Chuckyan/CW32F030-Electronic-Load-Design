@@ -5,6 +5,7 @@
 
 // 供 SysTick 中断调用的扫描函数（每 1ms 调用一次）
 void Encoder_Scan(void);
+void Encoder_ResetSync(void);
 
 // 获取编码器旋转方向
 // 返回值： >0 表示顺时针步数，<0 表示逆时针步数，0 表示没有旋转

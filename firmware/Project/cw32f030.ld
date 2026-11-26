@@ -1,6 +1,7 @@
 MEMORY
 {
-  FLASH (rx)      : ORIGIN = 0x00000000, LENGTH = 64K
+  /* 预留末尾 2 页 Flash: Page 126 (0xFC00, 电池曲线记录) + Page 127 (0xFE00, 系统参数) */
+  FLASH (rx)      : ORIGIN = 0x00000000, LENGTH = 0xFC00
   RAM (xrw)       : ORIGIN = 0x20000000, LENGTH = 8K
 }
 

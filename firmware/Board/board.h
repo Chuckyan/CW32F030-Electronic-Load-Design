@@ -11,7 +11,6 @@
 extern "C" {
 #endif
 
-/* ========== CW32F030 标准外设库头文件 ========== */
 #include "base_types.h"
 #include "cw32f030.h"
 #include "system_cw32f030.h"
@@ -26,29 +25,26 @@ extern "C" {
 #include "cw32f030_i2c.h"
 #include "cw32f030_uart.h"
 #include "cw32f030_dma.h"
+#include "cw32f030_pwr.h"
+#include "cw32f030_awt.h"
+
 extern volatile uint32_t g_system_tick;
 
-/**
- * @brief  板级初始化
- * @note   配置 HSE 8MHz -> PLL x8 -> 64MHz 系统时钟，SysTick 1ms 节拍
- */
 void board_init(void);
-
-/**
- * @brief  微秒级延时（SysTick 计数差值法）
- * @param  __us: 延时微秒数
- */
 void delay_us(unsigned long __us);
-
-/**
- * @brief  毫秒级延时
- * @param  ms: 延时毫秒数
- */
 void delay_ms(unsigned long ms);
-
-/* 兼容别名 */
 void delay_1us(unsigned long __us);
 void delay_1ms(unsigned long ms);
+
+// DYN 动态负载 1ms 硬件中断精准方波调度接口
+void Board_DynConfig(uint8_t enable, uint16_t ccr_i1, uint16_t ccr_i2, uint16_t half_period_ms);
+
+// 深度待机与双源唤醒接口 (GPIOB 旋钮即时唤醒 / AWT 500ms 周期唤醒检测 XT30)
+void Board_StandbyEnter(void);
+uint8_t Board_StandbySleepStep(void);
+void Board_StandbyResumeSleep(void);
+uint8_t Board_StandbyHasEncoderWake(void);
+void Board_StandbyExit(void);
 
 #ifdef __cplusplus
 }

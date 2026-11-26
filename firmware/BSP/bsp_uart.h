@@ -3,7 +3,7 @@
 
 #include "board.h"
 
-// 使用 UART2，引脚映射到 PA02(TX) 和 PA03(RX)
+// 使用 UART2 (H1 排针): PA02 = TX, PA03 = RX, 默认 115200 8N1
 #define  DEBUG_USARTx                   CW_UART2
 #define  DEBUG_USART_CLK                RCC_APB1_PERIPH_UART2
 #define  DEBUG_USART_APBClkENx          RCC_APBPeriphClk_Enable1
@@ -19,5 +19,9 @@
 #define  DEBUG_USART_AFRX               PA03_AFx_UART2RXD()
 
 void UART_Init(uint32_t baudrate);
+void UART_PowerDown(void);
+void UART_SendByte(uint8_t ch);
+void UART_SendString(const char *str);
+uint8_t UART_TryReadByte(uint8_t *out_ch);
 
 #endif /* __BSP_UART_H__ */
